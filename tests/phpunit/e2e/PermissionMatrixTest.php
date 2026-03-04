@@ -16,7 +16,7 @@ namespace FilePermissions\Tests\E2E;
  *                   | public | internal | confidential
  *   Admin (sysop)   | 200    | 200      | 200
  *   TestUser (user)  | 200    | 200      | 403
- *   Anonymous        | 403    | 403      | 403
+ *   Anonymous        | 200    | 403      | 403
  *
  * Both original and thumbnail paths follow the same expected pattern.
  *
@@ -39,12 +39,12 @@ class PermissionMatrixTest extends E2ETestBase {
 		//                  | public | internal | confidential
 		// Admin (sysop)    | 200    | 200      | 200
 		// TestUser (user)  | 200    | 200      | 403
-		// Anonymous        | 403    | 403      | 403
+		// Anonymous        | 200    | 403      | 403
 
 		$matrix = [
 			'admin'     => [ 'public' => 200, 'internal' => 200, 'confidential' => 200 ],
 			'testuser'  => [ 'public' => 200, 'internal' => 200, 'confidential' => 403 ],
-			'anonymous' => [ 'public' => 403, 'internal' => 403, 'confidential' => 403 ],
+			'anonymous' => [ 'public' => 200, 'internal' => 403, 'confidential' => 403 ],
 		];
 
 		$vectors = [ 'original', 'thumbnail' ];

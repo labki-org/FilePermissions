@@ -2,8 +2,8 @@
  * E2E tests for direct URL access (img_auth.php and /images/).
  *
  * Verifies that img_auth.php correctly serves files to authorized users,
- * denies access to unauthorized users and anonymous users, and that
- * direct /images/ paths are blocked by Apache.
+ * denies access to unauthorized users, serves public files to anonymous
+ * users, and that direct /images/ paths are blocked by Apache.
  */
 
 import { test, expect } from './fixtures/auth';
@@ -81,7 +81,7 @@ test.describe('Direct URL access', () => {
     expect(response!.status()).toBe(200);
   });
 
-  test('img_auth.php denies all files to anonymous users', async ({
+  test('img_auth.php serves public files to anonymous users', async ({
     browser,
     adminContext,
   }) => {
@@ -103,7 +103,36 @@ test.describe('Direct URL access', () => {
     );
     expect(response).not.toBeNull();
 
-    // Should redirect to login or return 403
+    // Public files should be accessible to anonymous users (e.g. wiki logos)
+    expect(response!.status()).toBe(200);
+
+    await anonPage.close();
+    await anonContext.close();
+  });
+
+  test('img_auth.php denies non-public files to anonymous users', async ({
+    browser,
+    adminContext,
+  }) => {
+    // Get the confidential file URL from an authenticated context
+    const fileUrl = await queryFileUrl(
+      adminContext.request,
+      TEST_FILES.confidential
+    );
+    expect(fileUrl).not.toBeNull();
+
+    const url = new URL(fileUrl!);
+
+    // Fresh context with no login
+    const anonContext = await browser.newContext();
+    const anonPage = await anonContext.newPage();
+
+    const response = await anonPage.goto(
+      `http://localhost:8888${url.pathname}`
+    );
+    expect(response).not.toBeNull();
+
+    // Non-public files should be denied to anonymous users
     const status = response!.status();
     const pageUrl = anonPage.url();
 

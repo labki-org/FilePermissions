@@ -54,10 +54,11 @@ $wgFilePermLevels = [ 'public', 'internal', 'confidential' ];
 // Group-to-level grants
 // sysop: can access all levels (wildcard)
 // user: can access public and internal only
-// * (anonymous): no file access grants configured
+// * (anonymous): can access public files (e.g. wiki logos)
 $wgFilePermGroupGrants = [
 	'sysop' => [ '*' ],
 	'user' => [ 'public', 'internal' ],
+	'*' => [ 'public' ],
 ];
 
 // Default permission level (null = require explicit selection)
