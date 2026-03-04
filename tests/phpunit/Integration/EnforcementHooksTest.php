@@ -474,6 +474,55 @@ class EnforcementHooksTest extends MediaWikiIntegrationTestCase {
 	}
 
 	// =========================================================================
+	// TitleReadWhitelist: Allow public files on private wikis
+	// =========================================================================
+
+	/**
+	 * TitleReadWhitelist whitelists File: pages when user has access.
+	 */
+	public function testTitleReadWhitelist_WhitelistsAccessibleFile(): void {
+		$title = $this->createProtectedFile( 'WhitelistPublic01.png', 'public' );
+		// 'viewer' group has 'public' level
+		$user = $this->getTestUser( [ 'viewer' ] )->getUser();
+		$hooks = $this->createHooks();
+
+		$whitelisted = false;
+		$hooks->onTitleReadWhitelist( $title, $user, $whitelisted );
+
+		$this->assertTrue( $whitelisted );
+	}
+
+	/**
+	 * TitleReadWhitelist does NOT whitelist files user cannot access.
+	 */
+	public function testTitleReadWhitelist_DoesNotWhitelistInaccessibleFile(): void {
+		$title = $this->createProtectedFile( 'WhitelistConf01.png', 'confidential' );
+		// 'viewer' group only has 'public' level, not 'confidential'
+		$user = $this->getTestUser( [ 'viewer' ] )->getUser();
+		$hooks = $this->createHooks();
+
+		$whitelisted = false;
+		$hooks->onTitleReadWhitelist( $title, $user, $whitelisted );
+
+		$this->assertFalse( $whitelisted );
+	}
+
+	/**
+	 * TitleReadWhitelist ignores non-File namespace titles.
+	 */
+	public function testTitleReadWhitelist_IgnoresNonFileNamespace(): void {
+		$result = $this->insertPage( 'RegularPage02', 'content', NS_MAIN );
+		$title = $result['title'];
+		$user = $this->getTestUser( [ 'viewer' ] )->getUser();
+		$hooks = $this->createHooks();
+
+		$whitelisted = false;
+		$hooks->onTitleReadWhitelist( $title, $user, $whitelisted );
+
+		$this->assertFalse( $whitelisted );
+	}
+
+	// =========================================================================
 	// SEC-02: ParserOptionsRegister
 	// =========================================================================
 

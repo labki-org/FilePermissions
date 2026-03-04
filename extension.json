@@ -60,6 +60,7 @@
 		"ImgAuthBeforeStream": "enforcement",
 		"ImageBeforeProduceHTML": "enforcement",
 		"ParserOptionsRegister": "enforcement",
+		"TitleReadWhitelist": "enforcement",
 		"UploadFormInitDescriptor": "upload",
 		"UploadVerifyUpload": "upload",
 		"UploadComplete": "upload",
@@ -201,6 +202,9 @@
 				"user": [
 					"public",
 					"internal"
+				],
+				"*": [
+					"public"
 				]
 			},
 			"description": "Map of user groups to granted permission levels"

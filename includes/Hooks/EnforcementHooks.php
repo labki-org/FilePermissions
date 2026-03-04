@@ -10,20 +10,23 @@ use MediaWiki\Hook\ImageBeforeProduceHTMLHook;
 use MediaWiki\Hook\ImgAuthBeforeStreamHook;
 use MediaWiki\Hook\ParserOptionsRegisterHook;
 use MediaWiki\Permissions\Hook\GetUserPermissionsErrorsHook;
+use MediaWiki\Permissions\Hook\TitleReadWhitelistHook;
 
 /**
- * Enforcement hooks that deny unauthorized access to protected files.
+ * Enforcement hooks for file access control.
  *
- * Implements three hook interfaces to cover all file access paths:
+ * Implements hook interfaces to cover all file access paths:
  * - File: description pages (getUserPermissionsErrors)
  * - Raw file/thumbnail access via img_auth.php (ImgAuthBeforeStream)
  * - Embedded images in wiki pages (ImageBeforeProduceHTML)
+ * - Read whitelist for public files on private wikis (TitleReadWhitelist)
  */
 class EnforcementHooks implements
 	GetUserPermissionsErrorsHook,
 	ImgAuthBeforeStreamHook,
 	ImageBeforeProduceHTMLHook,
-	ParserOptionsRegisterHook
+	ParserOptionsRegisterHook,
+	TitleReadWhitelistHook
 {
 	private const DEFAULT_THUMBNAIL_WIDTH = 220;
 
@@ -83,6 +86,33 @@ class EnforcementHooks implements
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whitelist File: pages that the extension grants access to.
+	 *
+	 * On private wikis ($wgGroupPermissions['*']['read'] = false),
+	 * MediaWiki denies all reads for anonymous users before extension
+	 * hooks can intervene. This hook tells MediaWiki to allow reading
+	 * File: pages when the extension's own permission check passes
+	 * (e.g. a file set to "public" level with anonymous access granted).
+	 *
+	 * This is necessary for features like wiki logos that must load on
+	 * the login page where no user is authenticated.
+	 *
+	 * @param \MediaWiki\Title\Title $title
+	 * @param \MediaWiki\User\User $user
+	 * @param bool &$whitelisted
+	 * @return bool|void
+	 */
+	public function onTitleReadWhitelist( $title, $user, &$whitelisted ) {
+		if ( $title->getNamespace() !== NS_FILE ) {
+			return;
+		}
+
+		if ( $this->permissionService->canUserAccessFile( $user, $title ) ) {
+			$whitelisted = true;
+		}
 	}
 
 	/**

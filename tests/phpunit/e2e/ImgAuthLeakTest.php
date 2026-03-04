@@ -65,23 +65,23 @@ class ImgAuthLeakTest extends E2ETestBase {
 	}
 
 	// =========================================================================
-	// Anonymous access denial (private wiki)
+	// Anonymous access on private wiki
 	// =========================================================================
 
 	/**
-	 * Anonymous user (no cookies) is denied access to the public file
-	 * via img_auth.php on a private wiki.
+	 * Anonymous user (no cookies) CAN access a public file via img_auth.php
+	 * on a private wiki, because the default config grants '*' => ['public'].
 	 */
-	public function testAnonymousUser_PublicFile_OriginalPath_DeniedOnPrivateWiki(): void {
+	public function testAnonymousUser_PublicFile_OriginalPath_AllowedOnPrivateWiki(): void {
 		$filename = self::getTestFileNames()['public'];
 		$url = self::getImgAuthUrl( $filename );
 		$response = self::httpGet( $url );
 
 		self::assertSame(
-			403,
+			200,
 			$response['status'],
 			"Anonymous user requesting public file $url on private wiki "
-			. "should get 403, got {$response['status']}"
+			. "should get 200, got {$response['status']}"
 		);
 	}
 
